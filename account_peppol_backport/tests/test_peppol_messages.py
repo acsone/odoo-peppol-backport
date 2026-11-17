@@ -192,6 +192,31 @@ class TestPeppolMessage(RequestHandlerTransactionCase):
                 'move_type': 'in_invoice',
             }])
 
+    def test_receive_peppol_configured_journal(self):
+        journal = self.env['account.journal'].create({
+            'name': 'Peppol purchases',
+            'code': 'PEPP',
+            'type': 'purchase',
+            'company_id': self.env.company.id,
+            'sequence': 100,
+        })
+        self.env.company.peppol_purchase_journal_id = journal
+        other_journal = journal.copy({'name': 'Other purchases', 'code': 'OTHER'})
+
+        self.proxy_user.with_context(
+            default_journal_id=other_journal.id,
+        )._peppol_get_new_documents()
+
+        move = self.env['account.move'].search([
+            ('peppol_message_uuid', '=', FAKE_UUID[1]),
+        ])
+        self.assertRecordValues(move, [{
+            'journal_id': journal.id,
+            'company_id': self.env.company.id,
+            'move_type': 'in_invoice',
+            'peppol_move_state': 'done',
+        }])
+
     def test_validate_partner(self):
         new_partner = self.env['res.partner'].create({
             'name': 'Deanna Troi',

@@ -169,6 +169,7 @@ class AccountEdiProxyClientPeppolUser(models.Model):
                     move = journal\
                         .with_company(company)\
                         .with_context(
+                            default_journal_id=journal.id,
                             default_move_type='in_invoice',
                             default_peppol_move_state=content['state'],
                             default_peppol_message_uuid=uuid,
@@ -183,6 +184,7 @@ class AccountEdiProxyClientPeppolUser(models.Model):
                         'move_type': 'in_invoice',
                         'peppol_move_state': 'done',
                         'company_id': company.id,
+                        'journal_id': journal.id,
                         'peppol_message_uuid': uuid,
                     })
                     attachment_vals.update({
