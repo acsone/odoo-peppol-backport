@@ -193,6 +193,11 @@ class TestPeppolParticipant(RequestHandlerTransactionCase):
         self.assertEqual(action['url'], 'https://peppol.test.odoo.com/authorize/test')
         self.assertEqual(self.env.company.account_peppol_proxy_state, 'in_verification')
         self.assertFalse(settings.account_peppol_edi_user)
+        callback_url = urlparse(self.can_connect_params['callback_url'])
+        self.assertEqual(callback_url.path, '/peppol/authentication/callback')
+        self.assertEqual(callback_url.query, '')
+        webhook_url = urlparse(self.can_connect_params['webhook_url'])
+        self.assertEqual(parse_qs(webhook_url.query), {'db': [self.env.cr.dbname]})
         token = self.can_connect_params['connect_token']
         company = self.env.company
         user = company._peppol_complete_connection(token, auth_token='test-authorization')

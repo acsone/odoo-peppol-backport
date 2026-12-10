@@ -343,7 +343,7 @@ class ResCompany(models.Model):
         values = PeppolIAPConnector(self).can_connect(
             peppol_identifier=peppol_identifier,
             db_uuid=self.env['ir.config_parameter'].sudo().get_param('database.uuid'),
-            callback_url=base_url + '/peppol/authentication/callback' + database_query,
+            callback_url=base_url + '/peppol/authentication/callback',
             webhook_url=base_url + '/peppol/authentication/webhook' + database_query,
             connect_token=token,
             contact_email=self.account_peppol_contact_email,
